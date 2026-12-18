@@ -1,0 +1,1452 @@
+{
+  "apiVersion": 11,
+  "releasedApiVersion": 10,
+  "protocolVersion": 1,
+  "methods": [
+    "system.info",
+    "system.quit",
+    "credentials.get",
+    "credentials.put",
+    "credentials.delete",
+    "accounts.list",
+    "account.identities",
+    "account.conversation",
+    "reader.open",
+    "reader.render",
+    "reader.cancel",
+    "reader.decrypt",
+    "accounts.read",
+    "accounts.save",
+    "providers.list",
+    "providers.resolve",
+    "providers.snapshot",
+    "message.parse",
+    "message.compose",
+    "message.prepare",
+    "message.prepareCached",
+    "message.summarize",
+    "message.summaries",
+    "message.composeText",
+    "message.render",
+    "message.direction",
+    "message.signatureImport",
+    "message.signatureInline",
+    "attachment.forget",
+    "outbox.enqueue",
+    "outbox.snapshot",
+    "outbox.undo",
+    "outbox.flush",
+    "outbox.abandon",
+    "outbox.forget",
+    "cache.queryRestore",
+    "cache.queryGet",
+    "cache.queryPut",
+    "cache.queryLabels",
+    "cache.queryProfile",
+    "cache.querySession",
+    "cache.querySessionGet",
+    "cache.queryBind",
+    "cache.queryClear",
+    "cache.queryInvalidate",
+    "cache.querySnapshot",
+    "cache.queryFlush",
+    "model.unified",
+    "model.apply",
+    "model.intent",
+    "compose.recoveryRead",
+    "compose.recoverySave",
+    "message.parseUpload",
+    "upload.begin",
+    "upload.append",
+    "upload.discard",
+    "request.upload",
+    "mail.list",
+    "mail.read",
+    "mail.act",
+    "mail.send",
+    "mail.watch",
+    "mail.unwatch",
+    "mail.check",
+    "mail.snapshot",
+    "cache.resourceRead",
+    "cache.resourcePut",
+    "cache.resourceClear",
+    "cache.bodyRead",
+    "cache.bodyPut",
+    "cache.bodyPutUpload",
+    "cache.bodyTouch",
+    "cache.bodyClear",
+    "cache.storeRead",
+    "cache.storePut",
+    "cache.calendarRead",
+    "cache.calendarPut",
+    "contacts.suggest",
+    "contacts.google",
+    "contacts.dav",
+    "attachment.read",
+    "attachment.store",
+    "attachment.storeUpload",
+    "attachment.image",
+    "public.image",
+    "public.unsubscribe",
+    "calendar.request",
+    "calendar.discover",
+    "calendar.attendance",
+    "calendar.saveInvitation",
+    "calendar.reminders",
+    "calendar.verify",
+    "auth.form",
+    "auth.begin",
+    "auth.poll",
+    "auth.cancel",
+    "auth.invalidate",
+    "auth.token",
+    "auth.store",
+    "auth.clear",
+    "auth.builtinClient",
+    "outlook.graphSend",
+    "outlook.connectionCheck",
+    "hey.probe",
+    "hey.status",
+    "hey.profile",
+    "hey.sendAs",
+    "hey.labels",
+    "hey.list",
+    "hey.read",
+    "hey.loginStart",
+    "hey.loginPoll",
+    "hey.loginCancel",
+    "hey.logout",
+    "hey.act",
+    "hey.send",
+    "hey.saveDraft",
+    "gmail.list",
+    "gmail.read",
+    "gmail.attachment",
+    "gmail.invalidate",
+    "gmail.labels",
+    "gmail.labelCounts",
+    "gmail.profile",
+    "gmail.sendAs",
+    "gmail.modify",
+    "gmail.batchModify",
+    "gmail.createLabel",
+    "gmail.renameLabel",
+    "gmail.deleteLabel",
+    "gmail.trash",
+    "gmail.untrash",
+    "gmail.send",
+    "gmail.saveDraft",
+    "gmail.updateDraft",
+    "gmail.deleteDraft",
+    "gmail.threadDrafts",
+    "imap.request",
+    "imap.append",
+    "imap.check",
+    "imap.folders",
+    "imap.list",
+    "imap.listContinue",
+    "imap.messages",
+    "imap.count",
+    "imap.cancel",
+    "imap.attachment",
+    "imap.modify",
+    "imap.trash",
+    "imap.untrash",
+    "imap.createFolder",
+    "imap.renameFolder",
+    "imap.deleteFolder",
+    "imap.saveDraft",
+    "imap.deleteDraft",
+    "imap.send",
+    "smtp.send",
+    "jmap.verify",
+    "jmap.profile",
+    "jmap.session",
+    "jmap.list",
+    "jmap.messages",
+    "jmap.read",
+    "jmap.attachment",
+    "jmap.labels",
+    "jmap.labelCounts",
+    "jmap.watch",
+    "jmap.modify",
+    "jmap.batchModify",
+    "jmap.trash",
+    "jmap.untrash",
+    "jmap.sendAs",
+    "jmap.send",
+    "jmap.saveDraft",
+    "jmap.invalidate",
+    "jmap.cancel",
+    "jmap.request",
+    "jmap.stream.open",
+    "jmap.stream.poll",
+    "jmap.stream.close",
+    "m365.signInBegin",
+    "m365.signInPoll",
+    "m365.signOut",
+    "m365.verify",
+    "m365.list",
+    "m365.messages",
+    "m365.read",
+    "m365.attachment",
+    "m365.modify",
+    "m365.trash",
+    "m365.untrash",
+    "m365.send",
+    "m365.saveDraft",
+    "m365.deleteDraft",
+    "m365.sendAs",
+    "m365.invalidate",
+    "m365.cancel",
+    "pgp.lookup"
+  ],
+  "contractCases": [
+    {
+      "name": "IMAP message reads expire legacy UIDs before opening a mailbox",
+      "method": "imap.messages",
+      "params": {
+        "accountId": "imap:synthetic@example.invalid",
+        "ids": [
+          "42:17:Archive"
+        ]
+      },
+      "errorCode": -32000,
+      "equals": {
+        "message": "imap_message_expired"
+      }
+    },
+    {
+      "name": "IMAP account search refuses an expired work continuation",
+      "method": "imap.list",
+      "params": {
+        "query": "search:ALL",
+        "continuation": "expired-snapshot",
+        "settings": {
+          "username": "synthetic",
+          "imapHost": "imap.example.invalid",
+          "imapPort": 993
+        },
+        "credential": "synthetic:secret"
+      },
+      "errorCode": -32000,
+      "equals": {
+        "message": "imap_search_expired"
+      }
+    },
+    {
+      "name": "IMAP account search refuses a malformed page cursor",
+      "method": "imap.list",
+      "params": {
+        "query": "search:ALL",
+        "pageToken": "not-a-page-cursor",
+        "settings": {
+          "username": "synthetic",
+          "imapHost": "imap.example.invalid",
+          "imapPort": 993
+        },
+        "credential": "synthetic:secret"
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "IMAP text search includes archived mail",
+      "method": "providers.resolve",
+      "params": {
+        "provider": "imap",
+        "operation": "query",
+        "search": "subject:invoice"
+      },
+      "equals": {
+        "value": "search:SUBJECT \"invoice\""
+      }
+    },
+    {
+      "name": "Outlook text search includes archived mail",
+      "method": "providers.resolve",
+      "params": {
+        "provider": "outlook",
+        "operation": "query",
+        "search": "invoice"
+      },
+      "equals": {
+        "value": "search:TEXT \"invoice\""
+      }
+    },
+    {
+      "name": "IMAP address search includes archived mail",
+      "method": "providers.resolve",
+      "params": {
+        "provider": "imap",
+        "operation": "addressQuery",
+        "field": "from",
+        "value": "ada@example.org"
+      },
+      "equals": {
+        "value": "search:FROM \"ada@example.org\""
+      }
+    },
+    {
+      "name": "IMAP All mail resolves to account-wide listing",
+      "method": "providers.resolve",
+      "params": {
+        "provider": "imap",
+        "operation": "query",
+        "mailbox": "all"
+      },
+      "equals": {
+        "value": "search:ALL"
+      }
+    },
+    {
+      "name": "Reminder view cache has an independent namespace",
+      "method": "cache.calendarRead",
+      "params": {
+        "name": "calendar-reminders"
+      },
+      "equals": {
+        "version": 3
+      },
+      "types": {
+        "ranges": "object"
+      }
+    },
+    {
+      "name": "Reminder actions validate before opening the ledger",
+      "method": "calendar.reminders",
+      "params": {
+        "operation": "dismiss",
+        "now": 1,
+        "key": "../outside"
+      },
+      "errorCode": -32602
+    },
+    {
+      "name": "Simultaneous reminders retain each event identity",
+      "method": "calendar.reminders",
+      "params": {
+        "operation": "poll",
+        "now": 1400000,
+        "lastCheck": 1300000,
+        "candidates": [
+          {
+            "key": "contract-one",
+            "occurrence": "contract-one",
+            "eventId": "one",
+            "sourceId": "calendar",
+            "accountId": "synthetic",
+            "title": "First meeting",
+            "start": 2000000,
+            "end": 5600000,
+            "due": 1400000
+          },
+          {
+            "key": "contract-two",
+            "occurrence": "contract-two",
+            "eventId": "two",
+            "sourceId": "calendar",
+            "accountId": "synthetic",
+            "title": "Second meeting",
+            "start": 2000000,
+            "end": 5600000,
+            "due": 1400000
+          }
+        ]
+      },
+      "equals": {
+        "notifications.length": 2,
+        "notifications.0.eventId": "one",
+        "notifications.1.eventId": "two",
+        "notifications.1.title": "Second meeting"
+      },
+      "types": {
+        "notifications.0.key": "string",
+        "notifications.1.key": "string"
+      }
+    },
+    {
+      "name": "Built-in Google client is reported as strings",
+      "method": "auth.builtinClient",
+      "params": {},
+      "types": {
+        "clientId": "string",
+        "clientSecret": "string"
+      }
+    },
+    {
+      "name": "Built-in Google client takes no parameters",
+      "method": "auth.builtinClient",
+      "params": {
+        "clientId": "123-other.apps.googleusercontent.com"
+      },
+      "errorCode": -32602
+    },
+    {
+      "name": "Invitation import rejects non-Google destinations before authentication",
+      "method": "calendar.saveInvitation",
+      "params": {
+        "source": {
+          "kind": "caldav",
+          "url": "https://attacker.example/calendar"
+        },
+        "mailbox": "imap:owner@example.org",
+        "uid": "meeting",
+        "organizer": "host@example.org",
+        "response": "cancelled",
+        "sequence": 0
+      },
+      "errorCode": -32602
+    },
+    {
+      "name": "Google import validates destination before authentication",
+      "method": "calendar.request",
+      "params": {
+        "source": {
+          "kind": "google",
+          "accountId": "missing@example.org",
+          "calendarId": ".."
+        },
+        "operation": "import",
+        "body": "{}"
+      },
+      "errorCode": -32000
+    },
+    {
+      "name": "Google attendance rejects unsupported answers before authentication",
+      "method": "calendar.attendance",
+      "params": {
+        "accountId": "missing@example.org",
+        "uid": "invite",
+        "organizer": "organizer@example.org",
+        "response": "yes"
+      },
+      "errorCode": -32602
+    },
+    {
+      "name": "Google attendance requires the invitation organizer before authentication",
+      "method": "calendar.attendance",
+      "params": {
+        "accountId": "missing@example.org",
+        "uid": "invite",
+        "response": "accepted"
+      },
+      "errorCode": -32602
+    },
+    {
+      "name": "Google calendar identity is validated before authentication",
+      "method": "calendar.request",
+      "params": {
+        "source": {
+          "kind": "google",
+          "accountId": "missing@example.org",
+          "calendarId": ".."
+        },
+        "operation": "get",
+        "eventId": "event"
+      },
+      "errorCode": -32000
+    },
+    {
+      "name": "iCloud request refuses an external credential origin",
+      "method": "calendar.request",
+      "params": {
+        "source": {
+          "kind": "icloud",
+          "accountId": "imap:missing@icloud.com",
+          "url": "https://example.org/calendar/"
+        },
+        "operation": "list",
+        "body": "report"
+      },
+      "errorCode": -32000,
+      "equals": {
+        "message": "calendar_origin_refused"
+      }
+    },
+    {
+      "name": "Mailbox server calendars refuse a plain-http address before any request",
+      "method": "calendar.request",
+      "params": {
+        "source": {
+          "kind": "imap",
+          "accountId": "imap:missing@example.org",
+          "url": "http://example.org/calendar/"
+        },
+        "operation": "list",
+        "body": "report"
+      },
+      "errorCode": -32000,
+      "equals": {
+        "message": "calendar_invalid_url"
+      }
+    },
+    {
+      "name": "Mailbox server calendars sign in only as a registered mailbox",
+      "method": "calendar.request",
+      "params": {
+        "source": {
+          "kind": "imap",
+          "accountId": "imap:missing@example.org",
+          "url": "https://example.org/calendar/"
+        },
+        "operation": "list",
+        "body": "report"
+      },
+      "errorCode": -32000,
+      "equals": {
+        "message": "auth_account_missing"
+      }
+    },
+    {
+      "name": "strict calendar discovery parameters",
+      "method": "calendar.discover",
+      "params": {},
+      "errorCode": -32602
+    },
+    {
+      "name": "missing Outlook connection",
+      "method": "outlook.connectionCheck",
+      "params": {
+        "accountId": "outlook:missing@example.org"
+      },
+      "equals": {
+        "mail": false,
+        "graph": false,
+        "calendar": false
+      }
+    },
+    {
+      "name": "mail action rejects malformed HEY IDs before preview",
+      "method": "mail.act",
+      "params": {
+        "account": "hey:sender@example.org",
+        "operation": "read",
+        "ids": [
+          "1:INBOX"
+        ]
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "mail action rejects malformed IMAP IDs before execution",
+      "method": "mail.act",
+      "params": {
+        "account": "imap:sender@example.org",
+        "operation": "read",
+        "ids": [
+          "1.1:INBOX",
+          "bad"
+        ],
+        "execute": true
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "mail action rejects out-of-range Outlook UIDs before preview",
+      "method": "mail.act",
+      "params": {
+        "account": "outlook:sender@example.org",
+        "operation": "trash",
+        "ids": [
+          "1.4294967296:INBOX"
+        ]
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "mail list requires an account",
+      "method": "mail.list",
+      "params": {},
+      "errorCode": -32000,
+      "equals": {
+        "message": "mail_account_unknown"
+      }
+    },
+    {
+      "name": "mail read requires an account",
+      "method": "mail.read",
+      "params": {
+        "account": "absent@example.org",
+        "id": "opaque:id"
+      },
+      "errorCode": -32000,
+      "equals": {
+        "message": "mail_account_unknown"
+      }
+    },
+    {
+      "name": "mail action dry run",
+      "method": "mail.act",
+      "params": {
+        "account": "contract@example.org",
+        "operation": "star",
+        "ids": [
+          "opaque:id",
+          "other",
+          "opaque:id"
+        ]
+      },
+      "equals": {
+        "dryRun": true,
+        "executed": false,
+        "accountId": "contract@example.org",
+        "operation": "star",
+        "requestedIds": [
+          "opaque:id",
+          "other",
+          "opaque:id"
+        ],
+        "targetIds": [
+          "opaque:id",
+          "other"
+        ]
+      }
+    },
+    {
+      "name": "mail send dry run",
+      "method": "mail.send",
+      "params": {
+        "account": "imap:sender@example.org",
+        "to": [
+          "recipient@example.org"
+        ],
+        "subject": "Contract preview",
+        "body": "Hello 合成\nSecond line"
+      },
+      "equals": {
+        "dryRun": true,
+        "executed": false,
+        "accountId": "imap:sender@example.org",
+        "from": "sender@example.org",
+        "to": [
+          "recipient@example.org"
+        ],
+        "subject": "Contract preview",
+        "body": "Hello 合成\nSecond line",
+        "attachments": []
+      }
+    },
+    {
+      "name": "mail send dry run names the IMAP sender",
+      "method": "mail.send",
+      "params": {
+        "account": "imap:named@example.org",
+        "to": [
+          "recipient@example.org"
+        ],
+        "subject": "Contract preview",
+        "body": "Hello"
+      },
+      "equals": {
+        "dryRun": true,
+        "executed": false,
+        "accountId": "imap:named@example.org",
+        "from": "Jane Example <named@example.org>",
+        "to": [
+          "recipient@example.org"
+        ],
+        "subject": "Contract preview",
+        "body": "Hello",
+        "attachments": []
+      }
+    },
+    {
+      "name": "mail list rejects unknown fields",
+      "method": "mail.list",
+      "params": {
+        "account": "contract@example.org",
+        "unexpected": true,
+        "execute": true
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "mail read rejects unknown fields",
+      "method": "mail.read",
+      "params": {
+        "account": "contract@example.org",
+        "id": "opaque:id",
+        "unexpected": true,
+        "execute": true
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "mail act rejects unknown fields",
+      "method": "mail.act",
+      "params": {
+        "account": "contract@example.org",
+        "operation": "star",
+        "ids": [
+          "opaque:id"
+        ],
+        "unexpected": true,
+        "execute": true
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "mail send rejects unknown fields",
+      "method": "mail.send",
+      "params": {
+        "account": "imap:sender@example.org",
+        "to": [
+          "recipient@example.org"
+        ],
+        "body": "Preview",
+        "unexpected": true,
+        "execute": true
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "mail act rejects nonboolean execution",
+      "method": "mail.act",
+      "params": {
+        "account": "contract@example.org",
+        "operation": "star",
+        "ids": [
+          "opaque:id"
+        ],
+        "execute": "true"
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "mail send rejects nonboolean execution",
+      "method": "mail.send",
+      "params": {
+        "account": "imap:sender@example.org",
+        "to": [
+          "recipient@example.org"
+        ],
+        "body": "Preview",
+        "execute": "true"
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "recovery preserves empty edited draft",
+      "method": "compose.recoverySave",
+      "params": {
+        "expectedRevision": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "record": {
+          "version": 1,
+          "active": true,
+          "draft": {
+            "userModified": true
+          },
+          "parked": [
+            {
+              "subject": "Untouched prefill",
+              "userModified": false
+            },
+            {
+              "subject": "Legacy snapshot"
+            }
+          ]
+        }
+      },
+      "equals": {
+        "record.active": true,
+        "record.draft.userModified": true,
+        "record.draft.body": "",
+        "record.parked.0.userModified": false
+      },
+      "types": {
+        "revision": "string"
+      }
+    },
+    {
+      "name": "recovery reads edit history",
+      "method": "compose.recoveryRead",
+      "params": {},
+      "equals": {
+        "record.active": true,
+        "record.draft.userModified": true,
+        "record.draft.body": "",
+        "record.parked.0.userModified": false,
+        "record.parked.1.subject": "Legacy snapshot"
+      }
+    },
+    {
+      "name": "recovery rejects invalid edit history",
+      "method": "compose.recoverySave",
+      "params": {
+        "expectedRevision": "unused",
+        "record": {
+          "version": 1,
+          "active": true,
+          "draft": {
+            "userModified": "true"
+          }
+        }
+      },
+      "errorCode": -32000,
+      "equals": {
+        "message": "recovery_invalid_user_modified"
+      }
+    },
+    {
+      "name": "AI recovery preserves app-owned quote metadata",
+      "method": "compose.recoverySave",
+      "params": {
+        "record": {
+          "version": 1,
+          "active": true,
+          "draft": {
+            "body": "Answer\n\n> Original",
+            "bodyQuote": "> Original"
+          },
+          "parked": [
+            {
+              "body": "Other answer\n\n> Other",
+              "bodyQuote": "> Other"
+            }
+          ]
+        }
+      },
+      "equals": {
+        "record.draft.bodyQuote": "> Original",
+        "record.parked.0.bodyQuote": "> Other"
+      }
+    },
+    {
+      "name": "AI recovery reads app-owned quote metadata",
+      "method": "compose.recoveryRead",
+      "params": {},
+      "equals": {
+        "record.draft.bodyQuote": "> Original",
+        "record.parked.0.bodyQuote": "> Other"
+      }
+    },
+    {
+      "name": "AI recovery refuses nontext quote metadata",
+      "method": "compose.recoverySave",
+      "params": {
+        "expectedRevision": "unused",
+        "record": {
+          "version": 1,
+          "active": true,
+          "draft": {
+            "body": "Answer",
+            "bodyQuote": []
+          }
+        }
+      },
+      "errorCode": -32000,
+      "equals": {
+        "message": "recovery_invalid"
+      }
+    },
+    {
+      "name": "strict handshake parameters",
+      "method": "system.info",
+      "params": {
+        "unexpected": true
+      },
+      "errorCode": -32602
+    },
+    {
+      "name": "MIME resource fields",
+      "method": "message.parse",
+      "params": {
+        "raw": "U3ViamVjdDogQVBJIGZpeHR1cmUNCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbg0KDQpoZWxsbw"
+      },
+      "equals": {
+        "mimeType": "text/plain",
+        "body.data": "aGVsbG8",
+        "body.size": 5
+      },
+      "types": {
+        "headers": "array"
+      }
+    },
+    {
+      "name": "prepared reader content",
+      "method": "message.prepare",
+      "params": {
+        "message": {
+          "id": "fixture",
+          "payload": {
+            "mimeType": "text/plain",
+            "headers": [
+              {
+                "name": "Subject",
+                "value": "API fixture"
+              },
+              {
+                "name": "From",
+                "value": "Sender <sender@example.org>"
+              }
+            ],
+            "body": {
+              "data": "SGVsbG8g5ZCI5oiQ"
+            }
+          },
+          "labelIds": [
+            "INBOX",
+            "UNREAD"
+          ],
+          "internalDate": "1700000000000"
+        },
+        "now": 1700000000000
+      },
+      "equals": {
+        "body.text": "Hello 合成",
+        "summary.subject": "API fixture",
+        "summary.id": "fixture"
+      },
+      "types": {
+        "summary": "object",
+        "attachments": "array"
+      }
+    },
+    {
+      "name": "list summary",
+      "method": "message.summarize",
+      "params": {
+        "message": {
+          "id": "fixture",
+          "payload": {
+            "mimeType": "text/plain",
+            "headers": [
+              {
+                "name": "Subject",
+                "value": "API fixture"
+              },
+              {
+                "name": "From",
+                "value": "Sender <sender@example.org>"
+              }
+            ],
+            "body": {
+              "data": "SGVsbG8g5ZCI5oiQ"
+            }
+          },
+          "labelIds": [
+            "INBOX",
+            "UNREAD"
+          ],
+          "internalDate": "1700000000000"
+        },
+        "now": 1700000000000
+      },
+      "equals": {
+        "subject": "API fixture",
+        "id": "fixture",
+        "unread": true
+      },
+      "types": {
+        "from": "object",
+        "time": "string"
+      }
+    },
+    {
+      "name": "provider rules snapshot",
+      "method": "providers.snapshot",
+      "params": {},
+      "equals": {
+        "gmail.nativeSync": true,
+        "hey.nativeSync": true
+      },
+      "types": {
+        "gmail.queries": "object",
+        "outlook.queries": "object",
+        "hey.queries": "object",
+        "jmap.queries": "object",
+        "imap.queries": "object"
+      }
+    },
+    {
+      "name": "both display modes",
+      "method": "message.render",
+      "params": {
+        "html": "<p>API fixture</p>",
+        "options": {
+          "allowRemoteImages": false,
+          "withReader": true
+        }
+      },
+      "types": {
+        "document": "object",
+        "reader.document": "object",
+        "html": "string"
+      }
+    },
+    {
+      "name": "missing cached message",
+      "method": "message.prepareCached",
+      "params": {
+        "accountId": "contract@example.org",
+        "id": "absent"
+      },
+      "equals": {
+        "": null
+      }
+    },
+    {
+      "name": "credential get rejects an unknown product kind before native access",
+      "method": "credentials.get",
+      "params": {
+        "kind": "native-command",
+        "accountId": "imap:contract@example.org"
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "credential put rejects controlled metadata before native access",
+      "method": "credentials.put",
+      "params": {
+        "kind": "imap-password",
+        "accountId": "imap:contract@example.org\nforged",
+        "secret": "synthetic"
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "credential delete rejects native attributes before native access",
+      "method": "credentials.delete",
+      "params": {
+        "kind": "calendar-password",
+        "accountId": "contract-source",
+        "nativeAttributes": [
+          "service",
+          "other-product"
+        ]
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "gmail message mutation answers with a queue ticket",
+      "method": "gmail.trash",
+      "params": {
+        "accountId": "contract@example.org",
+        "id": "contract-message"
+      },
+      "equals": {
+        "queued": true
+      },
+      "types": {
+        "ticket": "string"
+      }
+    },
+    {
+      "name": "gmail batch mutation answers with a queue ticket",
+      "method": "gmail.batchModify",
+      "params": {
+        "accountId": "contract@example.org",
+        "ids": [
+          "contract-message"
+        ],
+        "addLabelIds": [
+          "STARRED"
+        ],
+        "removeLabelIds": []
+      },
+      "equals": {
+        "queued": true
+      },
+      "types": {
+        "ticket": "string"
+      }
+    },
+    {
+      "name": "Google Contacts refuses an account that is not a Gmail address",
+      "method": "contacts.google",
+      "params": {
+        "accountId": "imap:synthetic@example.invalid"
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "Mailbox address books refuse an account that is not an IMAP mailbox",
+      "method": "contacts.dav",
+      "params": {
+        "accountId": "synthetic@example.invalid",
+        "operation": "read"
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "Mailbox address books take a server only on a refresh that names one",
+      "method": "contacts.dav",
+      "params": {
+        "accountId": "imap:synthetic@example.invalid",
+        "operation": "refresh",
+        "server": ""
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "Mailbox address books refresh only a registered mailbox, before any network",
+      "method": "contacts.dav",
+      "params": {
+        "accountId": "imap:synthetic@example.invalid",
+        "operation": "refresh",
+        "server": "mail.example.invalid"
+      },
+      "errorCode": -32000,
+      "equals": {
+        "message": "contacts_provider_unsupported"
+      }
+    },
+    {
+      "name": "Mailbox address books answer a missing snapshot without the network",
+      "method": "contacts.dav",
+      "params": {
+        "accountId": "imap:synthetic@example.invalid",
+        "operation": "read"
+      },
+      "equals": {
+        "enabled": false
+      }
+    },
+    {
+      "name": "Microsoft 365 provider rules",
+      "method": "providers.snapshot",
+      "params": {},
+      "equals": {
+        "m365.nativeSync": true,
+        "m365.capabilities.archive": true,
+        "m365.capabilities.spam": false,
+        "m365.capabilities.labels": false,
+        "m365.queries.archive": "role:archive",
+        "m365.queries.starred": "role:inbox flagged"
+      }
+    },
+    {
+      "name": "Microsoft 365 text search is a text query",
+      "method": "providers.resolve",
+      "params": {
+        "provider": "m365",
+        "operation": "query",
+        "search": "invoice"
+      },
+      "equals": {
+        "value": "text:invoice"
+      }
+    },
+    {
+      "name": "Microsoft 365 answers one sender identity without a request",
+      "method": "m365.sendAs",
+      "params": {
+        "accountId": "m365:sender@example.org"
+      },
+      "equals": {
+        "0.email": "sender@example.org",
+        "0.isDefault": true
+      }
+    },
+    {
+      "name": "Microsoft 365 verify names a mailbox that is not saved",
+      "method": "m365.verify",
+      "params": {
+        "accountId": "m365:absent@example.org"
+      },
+      "errorCode": -32000,
+      "equals": {
+        "message": "auth_account_missing"
+      }
+    },
+    {
+      "name": "Microsoft 365 list refuses a forged page token",
+      "method": "m365.list",
+      "params": {
+        "accountId": "m365:sender@example.org",
+        "query": "role:inbox",
+        "limit": 5,
+        "pageToken": "forged"
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "Microsoft 365 messages refuse an id that is not its own",
+      "method": "m365.messages",
+      "params": {
+        "accountId": "m365:sender@example.org",
+        "ids": [
+          "1:INBOX"
+        ],
+        "full": false
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "Microsoft 365 send refuses a body that is not canonical base64url",
+      "method": "m365.send",
+      "params": {
+        "accountId": "m365:sender@example.org",
+        "raw": "not base64url!"
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "Microsoft 365 sign-in needs an application id",
+      "method": "m365.signInBegin",
+      "params": {
+        "accountId": "m365:sender@example.org",
+        "address": "sender@example.org"
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "mail action rejects malformed Microsoft 365 IDs before preview",
+      "method": "mail.act",
+      "params": {
+        "account": "m365:sender@example.org",
+        "operation": "read",
+        "ids": [
+          "1:INBOX"
+        ]
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "Microsoft 365 saves a draft only from canonical base64url",
+      "method": "m365.saveDraft",
+      "params": {
+        "accountId": "m365:sender@example.org",
+        "raw": "not base64url!"
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "Microsoft 365 deletes a draft only by an id of its own",
+      "method": "m365.deleteDraft",
+      "params": {
+        "accountId": "m365:sender@example.org",
+        "id": "1:Drafts"
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params"
+      }
+    },
+    {
+      "name": "Microsoft 365 calendar discovery asks the mailbox's own sign-in",
+      "method": "calendar.discover",
+      "params": {
+        "accountId": "m365:absent@example.org"
+      },
+      "errorCode": -32000,
+      "equals": {
+        "message": "auth_account_missing"
+      }
+    },
+    {
+      "name": "Calendar validation errors preserve safe context",
+      "method": "calendar.saveInvitation",
+      "params": {
+        "source": {
+          "kind": "google",
+          "accountId": "synthetic@example.org"
+        }
+      },
+      "errorCode": -32000,
+      "equals": {
+        "message": "calendar_invalid_input",
+        "data": {
+          "provider": "google",
+          "operation": "saveInvitation",
+          "stage": "validation"
+        }
+      }
+    },
+    {
+      "name": "Calendar authentication errors preserve safe context",
+      "method": "calendar.request",
+      "params": {
+        "source": {
+          "kind": "google"
+        },
+        "operation": "lookup",
+        "uid": "synthetic"
+      },
+      "errorCode": -32602,
+      "equals": {
+        "message": "Invalid params",
+        "data": {
+          "provider": "google",
+          "operation": "lookup",
+          "stage": "authentication"
+        }
+      }
+    },
+    {
+      "name": "CalDAV verification refuses a plain-http address before any request",
+      "method": "calendar.verify",
+      "params": {
+        "source": {
+          "kind": "caldav",
+          "url": "http://calendar.example.invalid/dav/",
+          "username": "synthetic"
+        },
+        "password": "synthetic-secret"
+      },
+      "errorCode": -32000,
+      "equals": {
+        "message": "calendar_invalid_url",
+        "data": {
+          "provider": "caldav",
+          "operation": "verify",
+          "stage": "validation"
+        }
+      }
+    },
+    {
+      "name": "CalDAV verification requires the password it is to check",
+      "method": "calendar.verify",
+      "params": {
+        "source": {
+          "kind": "caldav",
+          "url": "https://calendar.example.invalid/dav/",
+          "username": "synthetic"
+        }
+      },
+      "errorCode": -32000,
+      "equals": {
+        "message": "calendar_invalid_input",
+        "data": {
+          "provider": "caldav",
+          "operation": "verify",
+          "stage": "validation"
+        }
+      }
+    },
+    {
+      "name": "Attachment pictures are returned as checked raster data",
+      "method": "attachment.image",
+      "params": {
+        "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8_x8AAwMCAO-aLa0AAAAASUVORK5CYII"
+      },
+      "equals": {
+        "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aLa0AAAAASUVORK5CYII="
+      }
+    },
+    {
+      "name": "Attachment bytes that are not a picture are refused",
+      "method": "attachment.image",
+      "params": {
+        "data": "bm90IGEgcGljdHVyZQ"
+      },
+      "errorCode": -32000,
+      "equals": {
+        "message": "public_image_refused"
+      }
+    },
+    {
+      "name": "Attachment pictures absent from the message cache answer without the network",
+      "method": "attachment.image",
+      "params": {
+        "accountId": "imap:synthetic@example.invalid",
+        "id": "1.1:INBOX",
+        "attachmentId": "part:2"
+      },
+      "errorCode": -32000,
+      "equals": {
+        "message": "attachment_image_unavailable"
+      }
+    },
+    {
+      "name": "outbox accepts the Microsoft 365 provider",
+      "method": "outbox.enqueue",
+      "params": {
+        "accountId": "m365:sender@example.org",
+        "provider": "m365",
+        "payload": {
+          "raw": "eA",
+          "unexpected": true
+        }
+      },
+      "errorCode": -32000,
+      "equals": {
+        "message": "outbox_invalid_payload"
+      }
+    }
+  ],
+  "unreleased": {
+    "methods": [
+      "gmail.threadDrafts",
+      "contacts.dav",
+      "pgp.lookup",
+      "reader.decrypt"
+    ],
+    "cases": [
+      "IMAP message reads expire legacy UIDs before opening a mailbox",
+      "Mailbox server calendars refuse a plain-http address before any request",
+      "Mailbox server calendars sign in only as a registered mailbox",
+      "Mailbox address books refuse an account that is not an IMAP mailbox",
+      "Mailbox address books answer a missing snapshot without the network",
+      "Mailbox address books take a server only on a refresh that names one",
+      "Mailbox address books refresh only a registered mailbox, before any network"
+    ]
+  }
+}
