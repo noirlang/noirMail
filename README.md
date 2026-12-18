@@ -1,7 +1,33 @@
-# noirMail
+<p align="center">
+  <img src="packaging/icons/noirmail-256.png" width="112" alt="noirMail simgesi">
+</p>
 
-noirMail, Apple Mail'in görünüşünü ve davranışını örnek alan, GPUI ile yazılmış yerel (native) bir
-e-posta istemcisidir. Arayüz baştan sona Türkçedir; OpenPGP ile şifreli posta gönderip okuyabilir.
+<h1 align="center">noirMail</h1>
+
+<p align="center">
+  Rust ve GPUI ile yazılmış, Türkçe arayüzlü, OpenPGP destekli yerel e-posta istemcisi.
+</p>
+
+<p align="center">
+  <a href="https://github.com/noirlang/noirMail/releases/latest"><img src="https://img.shields.io/github/v/release/noirlang/noirMail?label=s%C3%BCr%C3%BCm" alt="Son sürüm"></a>
+  <a href="https://github.com/noirlang/noirMail/actions/workflows/release.yml"><img src="https://github.com/noirlang/noirMail/actions/workflows/release.yml/badge.svg" alt="Sürüm derlemesi"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-MIT-blue" alt="MIT lisansı"></a>
+  <img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows-555" alt="Linux ve Windows">
+</p>
+
+<p align="center">
+  <a href="https://github.com/noirlang/noirMail/releases/latest"><b>İndir</b></a> ·
+  <a href="#özellikler">Özellikler</a> ·
+  <a href="#ekran-görüntüleri">Ekran görüntüleri</a> ·
+  <a href="#kurulum">Kurulum</a> ·
+  <a href="#derleme">Derleme</a>
+</p>
+
+![noirMail ana penceresi, koyu tema](docs/screenshots/main-dark.png)
+
+noirMail, macOS'un Mail uygulamasından esinlenen sade bir arayüzle birden çok hesabı tek pencerede
+toplar. İletiler önce diskteki önbellekten açılır, HTML güvenli biçimde çizilir, uzak içerik siz izin
+verene kadar engellenir; şifreli postayı GnuPG ile gönderip okuyabilirsiniz.
 
 ## Özellikler
 
@@ -26,6 +52,18 @@ e-posta istemcisidir. Arayüz baştan sona Türkçedir; OpenPGP ile şifreli pos
   bilgisayarda, sahibine özel izinlerle saklanır.
 - **Klavye:** Apple Mail kısayolları (Linux ve Windows'ta ⌘ yerine Ctrl). Tam liste Ayarlar →
   Kısayollar'da.
+
+## Ekran görüntüleri
+
+| Açık tema | Uzak içerik engeli |
+| --- | --- |
+| ![Açık temada ana pencere ve ekli dosyalar](docs/screenshots/main-light.png) | ![Bir bültende engellenen uzak içerik ve Uzak İçeriği Yükle düğmesi](docs/screenshots/remote-dark.png) |
+
+| Yanıt yazma | Ayarlar |
+| --- | --- |
+| ![Alıntılı yanıt penceresi; Kime, Cc, Bcc ve Konu alanları](docs/screenshots/compose-dark.png) | ![Ayarlar penceresinin Genel sekmesi](docs/screenshots/settings-dark.png) |
+
+Görüntülerdeki hesap, kişiler ve iletiler uydurmadır.
 
 ## Kurulum
 
