@@ -202,6 +202,17 @@ impl Person {
         }
     }
 
+    /// Everyone in a header line, each with their address: "A <a@x>, b@y".
+    pub fn list(people: &[Person]) -> String {
+        people.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join(", ")
+    }
+
+    /// The address shown beside the sender's name, when the name is not
+    /// the address already.
+    pub fn address_beside_name(&self) -> Option<SharedString> {
+        (!self.email.is_empty() && self.name != self.email).then(|| self.email.clone())
+    }
+
     pub fn initials(&self) -> SharedString {
         let letters: String = self
             .name
@@ -467,6 +478,17 @@ fn single_line(value: &str) -> String {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn header_lines_show_every_address() {
+        let people = [
+            Person::parse(&json!({"name": "Ayşe Kaya", "email": "ayse@example.org"})),
+            Person::parse(&json!({"email": "ekip@example.org"})),
+        ];
+        assert_eq!(Person::list(&people), "Ayşe Kaya <ayse@example.org>, ekip@example.org");
+        assert_eq!(people[0].address_beside_name().as_deref(), Some("ayse@example.org"));
+        assert_eq!(people[1].address_beside_name(), None);
+    }
 
     fn tree(text: &str) -> Value {
         json!({"type":"root","children":[{"type":"element","name":"p","attrs":[],

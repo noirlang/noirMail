@@ -222,10 +222,8 @@ impl Render for MessageWindow {
             .and_then(|m| m.summary.clone())
             .unwrap_or_else(|| self.summary.clone());
         window.set_window_title(&summary.subject);
-        let names = |list: &[crate::model::Person]| {
-            list.iter().map(|p| p.name.to_string()).collect::<Vec<_>>().join(", ")
-        };
-        let to = names(&summary.to);
+        let to = crate::model::Person::list(&summary.to);
+        let cc = crate::model::Person::list(&summary.cc);
         let accounts = self.accounts.clone();
         let on_link: crate::html::LinkHandler = Rc::new(move |link: &str, _: &mut Window, cx: &mut App| {
             crate::mail_window::MailWindow::open_link(link, &accounts, cx)
@@ -364,19 +362,32 @@ impl Render for MessageWindow {
                             .child(
                                 div()
                                     .flex()
+                                    .items_center()
                                     .gap(px(8.))
                                     .child(
                                         div()
-                                            .flex_1()
-                                            .min_w_0()
+                                            .flex_none()
+                                            .max_w(px(320.))
                                             .truncate()
                                             .text_size(px(15.))
                                             .font_weight(FontWeight::BOLD)
                                             .child(summary.from.name.clone()),
                                     )
+                                    .when_some(summary.from.address_beside_name(), |s, email| {
+                                        s.child(
+                                            div()
+                                                .flex_1()
+                                                .min_w_0()
+                                                .truncate()
+                                                .text_size(px(12.))
+                                                .text_color(theme.secondary_label)
+                                                .child(email),
+                                        )
+                                    })
                                     .child(
                                         div()
                                             .flex_none()
+                                            .ml_auto()
                                             .text_size(px(12.))
                                             .text_color(theme.secondary_label)
                                             .child(summary.full_date()),
@@ -391,10 +402,17 @@ impl Render for MessageWindow {
                             .when(!to.is_empty(), |s| {
                                 s.child(
                                     div()
-                                        .truncate()
                                         .text_size(px(12.))
                                         .text_color(theme.secondary_label)
                                         .child(format!("{} {to}", tr::TO)),
+                                )
+                            })
+                            .when(!cc.is_empty(), |s| {
+                                s.child(
+                                    div()
+                                        .text_size(px(12.))
+                                        .text_color(theme.secondary_label)
+                                        .child(format!("{} {cc}", tr::CC)),
                                 )
                             }),
                     ),

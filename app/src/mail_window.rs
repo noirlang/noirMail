@@ -1698,11 +1698,8 @@ impl MailWindow {
             .as_ref()
             .and_then(|m| m.summary.clone())
             .unwrap_or_else(|| row.summary.clone());
-        let people = |list: &[Person]| -> String {
-            list.iter().map(|p| p.name.to_string()).collect::<Vec<_>>().join(", ")
-        };
-        let to = people(&summary.to);
-        let cc = people(&summary.cc);
+        let to = Person::list(&summary.to);
+        let cc = Person::list(&summary.cc);
 
         let header = div()
             .flex()
@@ -1745,19 +1742,31 @@ impl MailWindow {
                             .gap(px(8.))
                             .child(
                                 div()
-                                    .flex_1()
-                                    .min_w_0()
+                                    .flex_none()
+                                    .max_w(px(320.))
                                     .truncate()
                                     .text_size(px(15.))
                                     .font_weight(FontWeight::BOLD)
                                     .child(summary.from.name.clone()),
                             )
+                            .when_some(summary.from.address_beside_name(), |s, email| {
+                                s.child(
+                                    div()
+                                        .flex_1()
+                                        .min_w_0()
+                                        .truncate()
+                                        .text_size(px(12.))
+                                        .text_color(theme.secondary_label)
+                                        .child(email),
+                                )
+                            })
                             .when(self.message_loading, |s| {
                                 s.child(spinner(px(12.), theme.secondary_label))
                             })
                             .child(
                                 div()
                                     .flex_none()
+                                    .ml_auto()
                                     .text_size(px(12.))
                                     .text_color(theme.secondary_label)
                                     .child(summary.full_date()),
@@ -1773,7 +1782,6 @@ impl MailWindow {
                     .when(!to.is_empty(), |s| {
                         s.child(
                             div()
-                                .truncate()
                                 .text_size(px(12.))
                                 .text_color(theme.secondary_label)
                                 .child(format!("{} {to}", tr::TO)),
@@ -1782,7 +1790,6 @@ impl MailWindow {
                     .when(!cc.is_empty(), |s| {
                         s.child(
                             div()
-                                .truncate()
                                 .text_size(px(12.))
                                 .text_color(theme.secondary_label)
                                 .child(format!("{} {cc}", tr::CC)),
