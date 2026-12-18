@@ -1,0 +1,69 @@
+[package]
+name = "noirmail-core"
+version = "0.1.0"
+description = "The mail engine behind noirMail: accounts, providers, cache, outbox and OpenPGP."
+license = "MIT"
+edition = "2024"
+publish = false
+
+[lib]
+name = "noirmail_core"
+
+[[bin]]
+name = "noirmail-cli"
+path = "src/main.rs"
+
+[features]
+default = []
+integration-test-credentials = []
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+tabled = { version = "0.20", default-features = false, features = ["std"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "rustls-tls-native-roots", "hickory-dns"] }
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros", "net", "io-util", "process", "signal"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"
+hickory-resolver = "0.25"
+rusqlite = { version = "0.38", features = ["bundled"] }
+sha2 = "0.10"
+unicode-normalization = "0.1"
+futures-util = "0.3"
+libc = "0.2"
+mailparse = "0.17"
+encoding_rs = "0.8"
+regex = "1"
+quick-xml = "0.38"
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+toml_edit = "0.25"
+json5 = "0.4"
+rustls-native-certs = "0.8"
+zeroize = "1"
+
+[dev-dependencies]
+flate2 = "1"
+jpeg-encoder = "0.7"
+tokio = { version = "1", features = ["test-util"] }
+
+[target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
+security-framework = { version = "3", features = ["OSX_10_15"] }
+
+# iOS keychain items need an explicit accessibility class, which the
+# security-framework password helpers cannot set. Both crates are already in
+# the tree through security-framework.
+[target.'cfg(target_os = "ios")'.dependencies]
+core-foundation = "0.10"
+security-framework-sys = "2"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+secret-service = { version = "5", features = ["rt-tokio-crypto-rust"] }
+zbus = { version = "5", default-features = false, features = ["tokio", "blocking-api"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Security_Credentials", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Diagnostics_ToolHelp", "Win32_System_IO", "Win32_System_JobObjects", "Win32_System_Pipes", "Win32_System_Threading", "Win32_UI_Shell", "Wdk_Foundation", "Wdk_Storage_FileSystem"] }
+
