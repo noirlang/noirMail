@@ -1,0 +1,68 @@
+# noirMail
+
+noirMail, Apple Mail'in görünüşünü ve davranışını örnek alan, GPUI ile yazılmış yerel (native) bir
+e-posta istemcisidir. Arayüz baştan sona Türkçedir; OpenPGP ile şifreli posta gönderip okuyabilir.
+
+## Özellikler
+
+- **Birden çok hesap:** Gmail, iCloud, Outlook, Yahoo!, Aol., Fastmail, Yandex, Zoho, GMX,
+  Proton (Bridge) ve elle girilen her IMAP/SMTP sunucusu. Tüm Gelen Kutuları gibi ortak görünümler.
+- **Önce önbellek:** Liste ve iletiler diskteki önbellekten anında açılır, sunucudan gelen yenisiyle
+  güncellenir.
+- **Doğru HTML:** İletiler Rust tarafında temizlenip (`core/src/message/html`) bir ağaç olarak çizilir;
+  betik, form ve dış istek hiçbir zaman çalışmaz. Orijinal, Okuyucu ve Düz Metin görünümleri.
+- **Uzak içerik izni:** Uzak resimler engellidir; "Uzak İçeriği Yükle" ile yalnızca o ileti için,
+  herkese açık adreslerden, noirMail'in kendi isteğiyle getirilir.
+- **OpenPGP (GnuPG):**
+  - Yazarken alıcıların anahtarları sistem anahtarlığında aranır; hepsi bulunursa ileti PGP/MIME
+    olarak şifrelenir. Bcc alıcıları iletide adı geçmeyen (anonim) alıcı olarak eklenir.
+  - Gelen şifreli iletiler (PGP/MIME ve satır içi) yalnızca "Şifreyi Çöz" ile çözülür. Parolayı
+    GnuPG'nin kendi pinentry penceresi sorar; çözülen metin diske yazılmaz. Bütünlük koruması
+    olmayan ve EFAIL biçimindeki iletiler reddedilir. İmza durumu gösterilir.
+- **Gönderimi geri al:** Gönderilen ileti giden kutusunda birkaç saniye bekler; ana pencerede geri
+  sayım ve **Geri Al** (Ctrl+Z) görünür, ardından sonuç bildirilir.
+- **Ayrı pencereler:** Yeni ileti, ileti görüntüleme ve Ayarlar kendi pencerelerinde açılır.
+- **Yerel kişi fotoğrafları:** Gönderenin avatarına tıklayıp fotoğraf ekleyebilirsiniz; yalnızca bu
+  bilgisayarda, sahibine özel izinlerle saklanır.
+- **Klavye:** Apple Mail kısayolları (Linux ve Windows'ta ⌘ yerine Ctrl). Tam liste Ayarlar →
+  Kısayollar'da.
+
+## Derleme
+
+Rust 1.88 veya daha yenisi gerekir.
+
+```bash
+cargo run --release
+```
+
+Linux'ta GPUI için Wayland/X11 geliştirme paketleri gerekir (Arch: `wayland libxkbcommon vulkan-icd-loader
+fontconfig`; Debian/Ubuntu: `libwayland-dev libxkbcommon-dev libvulkan-dev libfontconfig-dev`).
+PGP için sistemde `gpg` (GnuPG 2.2+) kurulu olmalıdır.
+
+Testler:
+
+```bash
+cargo test --workspace
+```
+
+## Depo düzeni
+
+| Klasör | İçerik |
+| --- | --- |
+| `app/` | noirMail uygulaması (`noirmail`): pencereler, arayüz, Türkçe metinler |
+| `noir-ui/` | Yeniden kullanılabilir GPUI denetimleri ve tasarım belirteçleri (`noir-ui`) |
+| `core/` | Posta motoru (`noirmail-core`): hesaplar, sağlayıcılar, önbellek, giden kutusu, HTML temizleyici, OpenPGP |
+
+Ayrıntılar için [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ve [docs/SECURITY.md](docs/SECURITY.md).
+
+## Veriler nerede
+
+noirMail kendi klasörlerini kullanır (`~/.config/noirmail`, `~/.cache/noirmail`,
+`~/.local/state/noirmail`), hepsi yalnızca sahibince okunabilir. Parolalar sistem anahtarlığında
+(Secret Service / Keychain) `tr.noirlang.noirmail.credentials.v1` hizmet adıyla tutulur.
+
+## Lisans
+
+MIT. Posta motoru, Jason Lee'nin [omamail](https://github.com/huacnlee/omamail) projesinden gelir; telif
+bildirimleri [LICENSE](LICENSE) dosyasındadır. Simgeler Lucide (ISC) kaynaklıdır; Apple yazı tipleri ve
+SF Symbols dağıtılmaz.
