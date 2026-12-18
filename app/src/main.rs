@@ -1,6 +1,9 @@
 //! noirMail: an Apple Mail–faithful mail client in GPUI over its Rust
 //! mail library.
 
+// A GUI app: no console window on Windows.
+#![cfg_attr(windows, windows_subsystem = "windows")]
+
 mod backend;
 mod cache;
 mod compose;
