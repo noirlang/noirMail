@@ -534,3 +534,10 @@ fn original_keeps_a_row_of_stories_as_columns() {
     let flat = sanitize(&long, &json!({})).unwrap();
     assert!(!flat["html"].as_str().unwrap().contains("<table"), "{flat}");
 }
+
+#[test]
+fn line_breaks_survive_in_the_text_a_reply_quotes() {
+    // A reply quotes this text when a message has HTML and no text/plain part.
+    let text = to_text("<p>Görüşmek üzere,<br>Ayşe</p><ul><li>bir</li><li>iki</li></ul>").unwrap();
+    assert_eq!(text, "Görüşmek üzere,\nAyşe\n• bir\n• iki");
+}
