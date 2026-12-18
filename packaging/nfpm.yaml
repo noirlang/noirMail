@@ -1,0 +1,86 @@
+# deb, rpm and Arch Linux (pkg.tar.zst) packages from one release build.
+# Run from the repository root after `cargo build --release -p noirmail`:
+#   VERSION=0.0.1 nfpm package --config packaging/nfpm.yaml --packager deb --target dist/
+name: noirmail
+arch: amd64
+platform: linux
+version: ${VERSION}
+release: 1
+section: mail
+priority: optional
+maintainer: noirlang <info@noirlang.tr>
+vendor: noirlang
+homepage: https://github.com/noirlang/noirMail
+license: MIT
+description: |
+  noirMail is a native mail client built with GPUI.
+  It supports several accounts, IMAP/SMTP, OpenPGP signing and encryption,
+  cache-first loading and blocks remote content until you allow it.
+
+contents:
+  - src: target/release/noirmail
+    dst: /usr/bin/noirmail
+    file_info:
+      mode: 0755
+  - src: packaging/linux/tr.noirlang.noirmail.desktop
+    dst: /usr/share/applications/tr.noirlang.noirmail.desktop
+  - src: packaging/icons/noirmail.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/tr.noirlang.noirmail.svg
+  - src: packaging/icons/noirmail-256.png
+    dst: /usr/share/icons/hicolor/256x256/apps/tr.noirlang.noirmail.png
+  - src: packaging/icons/noirmail-512.png
+    dst: /usr/share/icons/hicolor/512x512/apps/tr.noirlang.noirmail.png
+  - src: LICENSE
+    dst: /usr/share/doc/noirmail/copyright
+    packager: deb
+  - src: LICENSE
+    dst: /usr/share/licenses/noirmail/LICENSE
+    packager: rpm
+  - src: LICENSE
+    dst: /usr/share/licenses/noirmail/LICENSE
+    packager: archlinux
+
+overrides:
+  deb:
+    depends:
+      - libc6 (>= 2.35)
+      - libgcc-s1
+      - libxcb1
+      - libxkbcommon0
+      - libxkbcommon-x11-0
+    recommends:
+      - libvulkan1
+      - libwayland-client0
+      - fontconfig
+      - gnupg
+  rpm:
+    depends:
+      - libxcb
+      - libxkbcommon
+      - libxkbcommon-x11
+    recommends:
+      - vulkan-loader
+      - libwayland-client
+      - fontconfig
+      - gnupg2
+  archlinux:
+    depends:
+      - gcc-libs
+      - glibc
+      - libxcb
+      - libxkbcommon
+      - libxkbcommon-x11
+      - vulkan-icd-loader
+      - fontconfig
+
+rpm:
+  summary: Native mail client with OpenPGP
+  group: Applications/Internet
+  compression: zstd
+
+deb:
+  # xz, not zstd: older dpkg releases cannot read zstd members.
+  compression: xz
+
+archlinux:
+  packager: noirlang <info@noirlang.tr>

@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=noirMail
+GenericName=Mail Client
+GenericName[tr]=E-posta İstemcisi
+Comment=Read and send mail, with OpenPGP
+Comment[tr]=E-postalarınızı okuyun ve gönderin; OpenPGP desteğiyle
+Exec=noirmail
+Icon=tr.noirlang.noirmail
+Terminal=false
+Categories=Network;Email;
+Keywords=mail;email;e-posta;pgp;gpg;imap;
+StartupWMClass=tr.noirlang.noirmail
+StartupNotify=true
