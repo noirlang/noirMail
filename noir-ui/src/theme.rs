@@ -4,8 +4,21 @@
 use gpui_kit::{App, BoxShadow, Global, Hsla, Rgba, Window, WindowAppearance, point, px, rgba};
 
 /// Font family chain: SF Pro when the user has it installed locally, else
-/// Inter, else Adwaita Sans (an Inter derivative shipped by GNOME).
-pub const FONT_FAMILIES: &[&str] = &["SF Pro Text", "SF Pro", "Inter", "Adwaita Sans"];
+/// Inter, Segoe UI on Windows, Adwaita Sans (an Inter derivative shipped by
+/// GNOME), then families most Linux systems carry. A family is only taken when
+/// it has a real bold face (see [`pick_font`]).
+pub const FONT_FAMILIES: &[&str] = &[
+    "SF Pro Text",
+    "SF Pro",
+    "Inter",
+    "Segoe UI",
+    "Adwaita Sans",
+    "Cantarell",
+    "Noto Sans",
+    "Open Sans",
+    "DejaVu Sans",
+    "Liberation Sans",
+];
 pub const MONO_FAMILIES: &[&str] = &["SF Mono", "JetBrains Mono", "Adwaita Mono"];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -248,12 +261,54 @@ pub fn init(cx: &mut App) {
     theme.install(cx);
 }
 
-/// Chooses the first family in [`FONT_FAMILIES`] that the system has.
+/// Chooses the first family in [`FONT_FAMILIES`] that the system has with a
+/// bold face of its own.
+///
+/// A family installed as a single variable font (Adwaita Sans, Cantarell and
+/// often Inter on Linux) resolves every weight to that one face, and GPUI
+/// does not draw its bold instance: headings, `<b>` and the interface's bold
+/// labels would all come out regular. Such a family is used only when no
+/// family on the list has a separate bold face.
 fn pick_font(cx: &App) -> &'static str {
-    let names = cx.text_system().all_font_names();
-    FONT_FAMILIES
+    let system = cx.text_system();
+    let names = system.all_font_names();
+    let installed: Vec<&'static str> = FONT_FAMILIES
         .iter()
-        .find(|family| names.iter().any(|name| name == *family))
         .copied()
-        .unwrap_or("Adwaita Sans")
+        .filter(|family| names.iter().any(|name| name == family))
+        .collect();
+    let has_bold = |family: &str| {
+        let regular = gpui_kit::font(family.to_owned());
+        system.resolve_font(&regular) != system.resolve_font(&regular.clone().bold())
+    };
+    first_with_bold(&installed, has_bold).unwrap_or("Adwaita Sans")
+}
+
+/// The first family with a bold face, else the first family at all.
+fn first_with_bold(
+    installed: &[&'static str],
+    has_bold: impl Fn(&str) -> bool,
+) -> Option<&'static str> {
+    installed
+        .iter()
+        .copied()
+        .find(|family| has_bold(family))
+        .or_else(|| installed.first().copied())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::first_with_bold;
+
+    #[test]
+    fn a_family_without_its_own_bold_face_gives_way() {
+        let picked = first_with_bold(&["Adwaita Sans", "Noto Sans"], |family| family == "Noto Sans");
+        assert_eq!(picked, Some("Noto Sans"));
+    }
+
+    #[test]
+    fn without_any_bold_face_the_first_installed_family_stays() {
+        assert_eq!(first_with_bold(&["Adwaita Sans", "Cantarell"], |_| false), Some("Adwaita Sans"));
+        assert_eq!(first_with_bold(&[], |_| true), None);
+    }
 }
