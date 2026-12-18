@@ -1,0 +1,217 @@
+# Builds the Windows installer and the Linux packages (deb, rpm, Arch
+# pkg.tar.zst, AppImage) and, for a version tag, publishes them as a release.
+#
+#   git tag v0.0.1 && git push origin v0.0.1
+#
+# The tag must match the version in app/Cargo.toml. Running the workflow by
+# hand builds the packages as artifacts without publishing a release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  NFPM_VERSION: 2.49.2
+  LINUXDEPLOY_TAG: 1-alpha-20251107-1
+  APPIMAGE_PLUGIN_TAG: 1-alpha-20250213-1
+
+jobs:
+  version:
+    name: Read the version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        name: Read app/Cargo.toml and check the tag
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' app/Cargo.toml | head -n1)
+          if [ -z "$version" ]; then
+            echo "::error::No version in app/Cargo.toml"; exit 1
+          fi
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match app/Cargo.toml version $version"; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  linux:
+    name: Linux packages
+    needs: version
+    # The oldest supported runner, so the binary runs on older glibc releases.
+    runs-on: ubuntu-22.04
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libwayland-dev libvulkan-dev libfontconfig-dev libfreetype-dev \
+            libssl-dev file desktop-file-utils
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: linux
+
+      - name: Build
+        run: cargo build --release --locked -p noirmail
+
+      - name: Install nfpm
+        run: |
+          cd "$RUNNER_TEMP"
+          base="https://github.com/goreleaser/nfpm/releases/download/v${NFPM_VERSION}"
+          curl -fsSLO "$base/nfpm_${NFPM_VERSION}_amd64.deb"
+          curl -fsSLO "$base/checksums.txt"
+          sha256sum --check --ignore-missing checksums.txt
+          sudo dpkg -i "nfpm_${NFPM_VERSION}_amd64.deb"
+
+      - name: Check the desktop entry
+        run: desktop-file-validate packaging/linux/tr.noirlang.noirmail.desktop
+
+      - name: Build deb, rpm and pkg.tar.zst
+        run: |
+          mkdir -p dist
+          for packager in deb rpm archlinux; do
+            nfpm package --config packaging/nfpm.yaml --packager "$packager" --target dist/
+          done
+          ls -l dist
+
+      - name: Build the AppImage
+        env:
+          # The runner has no FUSE: run the tools from their extracted copies.
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+          LINUXDEPLOY_OUTPUT_VERSION: ${{ needs.version.outputs.version }}
+          ARCH: x86_64
+        run: |
+          tools="$RUNNER_TEMP/tools"
+          mkdir -p "$tools"
+          curl -fsSL -o "$tools/linuxdeploy" \
+            "https://github.com/linuxdeploy/linuxdeploy/releases/download/${LINUXDEPLOY_TAG}/linuxdeploy-x86_64.AppImage"
+          curl -fsSL -o "$tools/linuxdeploy-plugin-appimage" \
+            "https://github.com/linuxdeploy/linuxdeploy-plugin-appimage/releases/download/${APPIMAGE_PLUGIN_TAG}/linuxdeploy-plugin-appimage-x86_64.AppImage"
+          chmod +x "$tools"/*
+          export PATH="$tools:$PATH"
+
+          icon="$RUNNER_TEMP/tr.noirlang.noirmail.png"
+          cp packaging/icons/noirmail-256.png "$icon"
+          linuxdeploy \
+            --appdir "$RUNNER_TEMP/AppDir" \
+            --executable target/release/noirmail \
+            --desktop-file packaging/linux/tr.noirlang.noirmail.desktop \
+            --icon-file "$icon" \
+            --icon-file packaging/icons/noirmail.svg \
+            --output appimage
+          mv noirMail-*.AppImage "dist/noirmail-${VERSION}-x86_64.AppImage"
+          ls -l dist
+
+      - name: Check the packages
+        run: |
+          dpkg-deb --info dist/*.deb
+          dpkg-deb --contents dist/*.deb
+          file dist/*
+          test -x "dist/noirmail-${VERSION}-x86_64.AppImage"
+          test -f "dist/noirmail_${VERSION}-1_amd64.deb"
+          test -f "dist/noirmail-${VERSION}-1.x86_64.rpm"
+          test -f "dist/noirmail-${VERSION}-1-x86_64.pkg.tar.zst"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages
+          path: dist/*
+          if-no-files-found: error
+
+  windows:
+    name: Windows installer
+    needs: version
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: windows
+
+      - name: Build
+        run: cargo build --release --locked -p noirmail
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and
+              -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --no-progress -y
+          }
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc "/DAppVersion=$env:VERSION" packaging\windows\noirmail.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: dist/*.exe
+          if-no-files-found: error
+
+  release:
+    name: Publish the release
+    needs: [version, linux, windows]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Write checksums
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS && cat SHA256SUMS
+
+      - name: Create the release
+        run: |
+          cat > "$RUNNER_TEMP/notes.md" <<NOTES
+          noirMail ${VERSION}
+
+          | Sistem | Dosya |
+          | --- | --- |
+          | Windows (x86_64) | \`noirmail-${VERSION}-x86_64-setup.exe\` |
+          | Debian / Ubuntu | \`noirmail_${VERSION}-1_amd64.deb\` |
+          | Fedora / openSUSE | \`noirmail-${VERSION}-1.x86_64.rpm\` |
+          | Arch Linux | \`noirmail-${VERSION}-1-x86_64.pkg.tar.zst\` |
+          | Diğer Linux dağıtımları | \`noirmail-${VERSION}-x86_64.AppImage\` |
+
+          PGP için sistemde GnuPG kurulu olmalıdır (Windows'ta Gpg4win).
+          Dosyaların SHA-256 özetleri \`SHA256SUMS\` içindedir.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "noirMail ${VERSION}" \
+            --notes-file "$RUNNER_TEMP/notes.md"
