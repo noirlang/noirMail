@@ -27,6 +27,32 @@ e-posta istemcisidir. Arayüz baştan sona Türkçedir; OpenPGP ile şifreli pos
 - **Klavye:** Apple Mail kısayolları (Linux ve Windows'ta ⌘ yerine Ctrl). Tam liste Ayarlar →
   Kısayollar'da.
 
+## Kurulum
+
+Hazır paketler [Sürümler](https://github.com/noirlang/noirMail/releases) sayfasındadır:
+
+| Sistem | Paket | Kurulum |
+| --- | --- | --- |
+| Windows 10/11 (x86_64) | `noirmail-<sürüm>-x86_64-setup.exe` | Çalıştırıp yönergeleri izleyin |
+| Debian / Ubuntu 22.04+ | `noirmail_<sürüm>-1_amd64.deb` | `sudo apt install ./noirmail_<sürüm>-1_amd64.deb` |
+| Fedora / openSUSE | `noirmail-<sürüm>-1.x86_64.rpm` | `sudo dnf install ./noirmail-<sürüm>-1.x86_64.rpm` |
+| Arch Linux | `noirmail-<sürüm>-1-x86_64.pkg.tar.zst` | `sudo pacman -U noirmail-<sürüm>-1-x86_64.pkg.tar.zst` |
+| Diğer Linux dağıtımları | `noirmail-<sürüm>-x86_64.AppImage` | `chmod +x` ile çalıştırılabilir yapıp açın |
+
+PGP için GnuPG gerekir (Windows'ta [Gpg4win](https://gpg4win.org)).
+
+### Sürüm yayınlama
+
+`app/Cargo.toml` içindeki sürümü güncelleyip aynı sürümle bir etiket gönderin:
+
+```bash
+git tag v0.0.1 && git push origin v0.0.1
+```
+
+`.github/workflows/release.yml` Windows kurucusunu ve Linux paketlerini derler, ardından
+sürümü bu dosyalarla yayınlar. Etiket, `app/Cargo.toml` sürümüyle aynı olmalıdır. Workflow'u
+elle çalıştırmak paketleri yalnızca artifact olarak üretir. Paket tanımları `packaging/` içindedir.
+
 ## Derleme
 
 Rust 1.88 veya daha yenisi gerekir.
@@ -52,6 +78,8 @@ cargo test --workspace
 | `app/` | noirMail uygulaması (`noirmail`): pencereler, arayüz, Türkçe metinler |
 | `noir-ui/` | Yeniden kullanılabilir GPUI denetimleri ve tasarım belirteçleri (`noir-ui`) |
 | `core/` | Posta motoru (`noirmail-core`): hesaplar, sağlayıcılar, önbellek, giden kutusu, HTML temizleyici, OpenPGP |
+| `packaging/` | Paket tanımları: masaüstü girdisi, ikonlar, nfpm (deb/rpm/Arch) ve Windows kurucusu (Inno Setup) |
+| `.github/workflows/` | Paketleri derleyip sürüm yayınlayan GitHub Actions |
 
 Ayrıntılar için [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ve [docs/SECURITY.md](docs/SECURITY.md).
 
